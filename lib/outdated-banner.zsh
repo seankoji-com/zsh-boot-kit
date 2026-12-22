@@ -470,6 +470,10 @@ _out_progress_item() {
 }
 
 _out_run_upgrade_progress() {
+  # An interactive shell puts the process substitution below in a background
+  # process group, which can print to the terminal but not read it, so a sudo
+  # password prompt there hangs. Without job control it stays in the foreground.
+  setopt local_options no_monitor
   local idx=$1 label=$2 log=$3
   local total=0 done=0 skipped=0 failed=0 line rc=1
   local rcfile="$log.rc"
