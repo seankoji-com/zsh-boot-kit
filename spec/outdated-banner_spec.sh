@@ -689,6 +689,21 @@ When call run_it
 The output should include '✘ Widgets (0/0 updated, exit 4)'
 End
 
+# A shell without job control starts a process substitution with INT ignored,
+# and Ctrl-C then cannot stop the upgrade. The child signals itself: it only
+# survives to report an item if INT is still ignored.
+It 'leaves a --progress upgrade interruptible'
+run_it() {
+  print -l a >"$CACHE"
+  outdated_banner --cache "$CACHE" --message '%s thing' --label 'Widgets' --progress --defer \
+    --upgrade 'sh -c '\''kill -INT $$; echo "@done ignored-int"'\''; true'
+  outdated_banner_prompt
+}
+When call run_it
+The output should include 'Widgets'
+The output should not include 'ignored-int'
+End
+
 # Only banners with an --upgrade are runnable; a gap between them must not
 # shift which command an index resolves to.
 It 'runs the upgradable banners and skips a gap in the middle'

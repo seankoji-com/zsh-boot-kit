@@ -470,6 +470,10 @@ _out_progress_item() {
 }
 
 _out_run_upgrade_progress() {
+  # An interactive shell puts the process substitution below in a background
+  # process group, which can print to the terminal but not read it, so a sudo
+  # password prompt there hangs. Without job control it stays in the foreground.
+  setopt local_options no_monitor
   local idx=$1 label=$2 log=$3
   local total=0 done=0 skipped=0 failed=0 line rc=1
   local rcfile="$log.rc"
@@ -526,6 +530,9 @@ _out_run_upgrade_progress() {
 # to a file because process substitution hides it from the caller.
 _out_progress_stream() {
   local cmd=$1 log=$2 rcfile=$3
+  # Without job control the shell starts this substitution with INT and QUIT
+  # ignored, which would leave Ctrl-C unable to stop the upgrade.
+  trap - INT QUIT
   # zsh, matching the plain path's interpreter, with the command passed as an
   # argument so nothing needs quoting. stderr goes to the log; stdout stays the
   # pipe the caller reads the protocol from.
